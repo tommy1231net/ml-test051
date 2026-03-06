@@ -1,84 +1,147 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>ML Prediction: Daily Max Temperature</title>
+    <title>AI Anomaly Detection: NYC Taxi Fare</title>
     <meta charset="utf-8">
     <style>
-        body { font-family: sans-serif; margin: 2em; }
-        .container { max-width: 500px; }
-        label { display: block; margin-top: 10px; }
-        input { width: 100%; padding: 5px; box-sizing: border-box; }
-        button { margin-top: 20px; padding: 10px; width: 100%; cursor: pointer; background-color: #3498db; color: white; border: none; border-radius: 4px; }
-        button:hover { background-color: #2980b9; }
-        #result { margin-top: 20px; font-weight: bold; color: #2c3e50; padding: 10px; border-radius: 4px; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 2em; background-color: #f8f9fa; color: #333; }
+        .container { max-width: 750px; margin: auto; background: white; padding: 2.5em; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        h2 { color: #1a1a1a; border-bottom: 4px solid #007bff; padding-bottom: 10px; margin-top: 0; display: flex; align-items: center; }
+        h2 span { margin-right: 10px; }
+        p { color: #555; line-height: 1.6; }
+        
+        .description-box { background: #e9ecef; padding: 15px; border-radius: 8px; margin-bottom: 25px; border-left: 5px solid #007bff; }
+        
+        .input-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .input-group { margin-bottom: 15px; }
+        .input-group.full { grid-column: span 2; }
+        
+        label { display: block; margin-bottom: 8px; font-weight: 600; color: #444; font-size: 0.9em; }
+        input, select { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; font-size: 1em; transition: border 0.3s; }
+        input:focus { border-color: #007bff; outline: none; }
+        
+        button { width: 100%; padding: 15px; background-color: #007bff; color: white; border: none; border-radius: 8px; font-size: 1.1em; font-weight: bold; cursor: pointer; transition: background 0.3s, transform 0.2s; margin-top: 10px; }
+        button:hover { background-color: #0056b3; transform: translateY(-1px); }
+        button:active { transform: translateY(0); }
+
+        #result { margin-top: 30px; padding: 20px; border-radius: 12px; display: none; }
+        .status-normal { background-color: #d4edda; border: 1px solid #c3e6cb; color: #155724; }
+        .status-anomaly { background-color: #f8d7da; border: 1px solid #f5c6cb; color: #721c24; }
+        
+        .score-display { font-size: 2em; font-weight: bold; margin: 10px 0; }
+        .detail-table { width: 100%; border-collapse: collapse; margin-top: 15px; background: rgba(255,255,255,0.5); border-radius: 8px; overflow: hidden; }
+        .detail-table th, .detail-table td { padding: 12px; text-align: left; border-bottom: 1px solid rgba(0,0,0,0.05); }
+        .detail-table th { font-size: 0.85em; text-transform: uppercase; color: #666; }
     </style>
 </head>
 <body>
     <div class="container">
-        <h2 style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color:#2c3e509f;">
-            ML Prediction: <span style="font-size: 0.8em; color: #e98e10f1;">Daily Max Temperature Forecast</span>
-            明日は暑い？寒い？
-        </h2>
+        <h2><span>🚕</span> AI Anomaly Detection</h2>
         
-        <p>Enter weather data to predict tomorrow's maximum temperature.</p>
+        <div class="description-box">
+            <strong>Predictive Anomaly Detection (Isolation Forest):</strong><br>
+            This AI analyzes the statistical "strangeness" of a transaction. By evaluating the combination of distance, time, and fare, it detects anomalies that deviate from typical NYC taxi patterns.
+        </div>
 
-        <label for="month">Month (1-12):</label>
-        <input type="number" id="month" value="6" min="1" max="12">
+        <div class="input-grid">
+            <div class="input-group">
+                <label>Total Fare Amount ($)</label>
+                <input type="number" id="total_amount" value="20.0" step="0.1">
+            </div>
+            <div class="input-group">
+                <label>Trip Distance (miles)</label>
+                <input type="number" id="trip_distance" value="10" step="0.1">
+            </div>
+            <div class="input-group">
+                <label>Pickup Hour (0-23)</label>
+                <input type="number" id="pickup_hour" value="10" min="0" max="23">
+            </div>
+            <div class="input-group">
+                <label>Pickup Day (1:Mon - 7:Sun)</label>
+                <select id="pickup_day">
+                    <option value="1" selected>Monday</option>
+                    <option value="2">Tuesday</option>
+                    <option value="3">Wednesday</option>
+                    <option value="4">Thursday</option>
+                    <option value="5">Friday</option>
+                    <option value="6">Saturday</option>
+                    <option value="7">Sunday</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label>Passenger Count</label>
+                <input type="number" id="passenger_count" value="2">
+            </div>
+            <div class="input-group">
+                <label>Rate Code</label>
+                <select id="rate_code">
+                    <option value="1" selected>Standard Rate</option>
+                    <option value="2">JFK</option>
+                    <option value="3">Newark</option>
+                    <option value="4">Nassau/Westchester</option>
+                    <option value="5">Negotiated Fare</option>
+                </select>
+            </div>
+        </div>
 
-        <label for="lag1">Max Temp 1 day ago (℃):昨日の最高気温</label>
-        <input type="number" step="0.1" id="lag1" value="20.0">
-
-        <label for="lag2">Max Temp 2 days ago (℃):一昨日の最高気温</label>
-        <input type="number" step="0.1" id="lag2" value="21.0">
-
-        <label for="lag3">Max Temp 3 days ago (℃):３日前の最高気温</label>
-        <input type="number" step="0.1" id="lag3" value="22.0">
-
-        <button onclick="predict()">Predict Tomorrow's Max Temperature: さて、明日の最高気温は？</button>
-
+        <button onclick="checkAnomaly()">Analyze Transaction</button>
+        <div>
+            <strong>Scores of 0.001 or below are treated as anomalies.</strong><BR>
+            <strong>Note that due to the inherent constraints of the Isolation Forest algorithm regarding extrapolation, these extreme values are seldom identified as anomalies in practice.</strong>
+        </div>
         <div id="result"></div>
     </div>
 
     <script>
-        async function predict() {
+        async function checkAnomaly() {
             const resultDiv = document.getElementById('result');
-            // Provided Cloud Run URL
-            const url = "https://ml-test011-api-958231434949.asia-northeast1.run.app/predict";
-        
-            resultDiv.innerText = "⏳ Processing prediction...";
-            resultDiv.style.color = "#2c3e50";
-            resultDiv.style.backgroundColor = "#f8f9fa";
-        
-            // Construct data based on main.py's PredictionInput schema
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = 'Analyzing with Isolation Forest...';
+            resultDiv.className = '';
+
             const data = {
-                month: parseInt(document.getElementById('month').value),
-                lag1: parseFloat(document.getElementById('lag1').value),
-                lag2: parseFloat(document.getElementById('lag2').value),
-                lag3: parseFloat(document.getElementById('lag3').value)
+                total_amount: parseFloat(document.getElementById('total_amount').value),
+                trip_distance: parseFloat(document.getElementById('trip_distance').value),
+                pickup_hour: parseInt(document.getElementById('pickup_hour').value),
+                pickup_day: parseInt(document.getElementById('pickup_day').value),
+                passenger_count: parseInt(document.getElementById('passenger_count').value),
+                pickup_location_id: 161, // Defaulting for demo
+                dropoff_location_id: 237, // Defaulting for demo
+                rate_code: parseInt(document.getElementById('rate_code').value),
+                payment_type: 1
             };
 
             try {
-                const res = await fetch(url, {
+                const response = await fetch('https://ml-test051-api-119052075870.asia-northeast1.run.app/predict', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(data)
                 });
 
-                if (!res.ok) {
-                    throw new Error(`API Error: ${res.status} ${res.statusText}`);
-                }
-        
-                const result = await res.json();
-        
-                // Display result using the generic key 'prediction_result' defined in main.py
-                resultDiv.innerText = "✅ Predicted Max Temp: " + result.prediction_result.toFixed(1) + " ℃";
-                resultDiv.style.backgroundColor = "#e8f5e9";
+                if (!response.ok) throw new Error('API connection failed');
+                const result = await response.json();
+
+                const isAnomaly = result.is_anomaly;
+                resultDiv.className = isAnomaly ? 'status-anomaly' : 'status-normal';
+
+                let html = `<strong>Result: ${result.status}</strong>`;
+                html += `<div class="score-display">${isAnomaly ? '⚠️' : '✅'} Score: ${result.anomaly_score.toFixed(4)}</div>`;
+                html += `<p>${isAnomaly ? 
+                    'This transaction shows a rare pattern not seen in the training data.' : 
+                    'This transaction is consistent with typical taxi usage patterns.'}</p>`;
+                
+                html += `<table class="detail-table">`;
+                html += `<tr><th>Feature</th><th>Value</th></tr>`;
+                html += `<tr><td>Isolation Score</td><td>${result.anomaly_score}</td></tr>`;
+                html += `<tr><td>Model Type</td><td>${result.metadata.model_type}</td></tr>`;
+                html += `<tr><td>Interpretation</td><td>${result.metadata.interpretation}</td></tr>`;
+                html += `</table>`;
+
+                resultDiv.innerHTML = html;
 
             } catch (error) {
-                console.error("Error details:", error);
-                resultDiv.innerText = "An error occurred: " + error.message;
-                resultDiv.style.color = "red";
-                resultDiv.style.backgroundColor = "#ffebee";
+                resultDiv.className = 'status-anomaly';
+                resultDiv.innerHTML = `<strong>Error:</strong> ${error.message}`;
             }
         }
     </script>
